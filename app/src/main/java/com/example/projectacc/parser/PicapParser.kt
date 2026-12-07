@@ -24,6 +24,13 @@ object PicapParser {
     private val deliveryLabelRegex = Regex("\\b(entregar|entrega)\\b", RegexOption.IGNORE_CASE)
 
     /**
+     * Ancla del servicio de mostrador 2026-12: "Cruz Verde Colombia /" seguido
+     * del código y nombre de la tienda. El código puede ser alfanumérico.
+     */
+    private val mostradorStoreRegex =
+        Regex("cruz verde colombia\\s*/\\s*\\S", RegexOption.IGNORE_CASE)
+
+    /**
      * Extrae el ID de una oferta de un texto del árbol, con o sin dos puntos.
      * Devuelve "" si el texto no es un ancla de ID.
      */
@@ -109,13 +116,34 @@ object PicapParser {
     }
 
     /**
-     * Regla de Traslado: la dirección de ENTREGA contiene "cruz verde" o coincide
-     * con una dirección guardada (SavedLocationManager). La recogida no se verifica
-     * porque en Traslado siempre es Cruz Verde. Única definición de la regla:
-     * la usan el filtro/selectores (PicapAutoAcceptPolicy) y la card (OrderCard).
+     * Servicio de mostrador. La UI 2026-12 lo renderiza como
+     * "Cruz Verde Colombia /<código><nombre de la tienda>" (código y nombre
+     * pegados, ej. "Cruz Verde Colombia / 1626Cruz Verde Principal Av Cero").
+     * También cubre la forma histórica "Cruz Verde Mostrador".
+     *
+     * Traslado es un SUBTIPO de mostrador: el mismo servicio, pero con entrega
+     * en otra sucursal. Por eso este predicado NO excluye Traslado; el destino
+     * lo decide [isTrasladoDelivery].
+     */
+    fun isMostradorService(servicio: String): Boolean =
+        servicio.contains("cruz verde", ignoreCase = true) &&
+            (mostradorStoreRegex.containsMatchIn(servicio) ||
+                servicio.contains("mostrador", ignoreCase = true))
+
+    /** Parte pura (sin direcciones guardadas) de la regla de Traslado. */
+    fun isTrasladoDeliveryByAddress(direccionEntrega: String): Boolean =
+        direccionEntrega.contains("cruz verde", ignoreCase = true)
+
+    /**
+     * Regla de Traslado: la dirección de ENTREGA va a otra sucursal (contiene
+     * "cruz verde" o coincide con una dirección guardada). La recogida no se
+     * verifica porque en Traslado siempre es Cruz Verde. Traslado es un subtipo
+     * de Mostrador, así que el servicio de mostrador NO lo excluye. Única
+     * definición de la regla: la usan el filtro/selectores
+     * (PicapAutoAcceptPolicy) y la card (OrderCard).
      */
     fun isTrasladoDelivery(direccionEntrega: String, context: Context): Boolean =
-        direccionEntrega.contains("cruz verde", ignoreCase = true) ||
+        isTrasladoDeliveryByAddress(direccionEntrega) ||
             SavedLocationManager.findMatch(direccionEntrega, context) != null
 
     /**

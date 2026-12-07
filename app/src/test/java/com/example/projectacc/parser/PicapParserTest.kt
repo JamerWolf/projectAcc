@@ -1,6 +1,8 @@
 package com.example.projectacc.parser
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -111,6 +113,71 @@ class PicapParserTest {
         assertEquals("Cruz Verde Colombia", order.servicio)
         assertEquals(4.76, order.kmRecogida, 0.001)
         assertEquals(15.1, order.kmEntrega, 0.001)
+    }
+
+    @Test
+    fun `parsea servicio de mostrador 2026-12 con codigo y nombre de tienda`() {
+        // Textos tal como los muestra el popup nuevo (captura de campo 2026-12):
+        // el servicio de mostrador trae "Cruz Verde Colombia /<codigo><tienda>".
+        val texts = listOf(
+            "Mensajería",
+            "ID 108ae",
+            "Tu ganancia final",
+            "6.103 COP",
+            "5.216 COP/Km",
+            "Usuario corp. verificado",
+            "Cruz Verde Colombia / 1626Cruz Verde Principal Av Cero",
+            "No cumple tus filtros de autoaceptar",
+            "Recoger · a 11 mins (4.38 km)",
+            "Cruz verde Diagonal Santander, 2 Este-10, Cl. 11, Los Caobos, Cúcuta",
+            "Entregar · 2 min (1.5 km)",
+            "Cruz Verde Principal Av Cero, Avenida 0 #10-44, Cúcuta, Norte de Santander",
+            "5.0",
+            "Hombre",
+            "532 Viajes",
+            "Aceptar"
+        )
+
+        val order = PicapParser.parseOrder(texts)
+
+        assertEquals("108ae", order.id)
+        assertEquals("Cruz Verde Colombia / 1626Cruz Verde Principal Av Cero", order.servicio)
+        assertEquals(
+            "Cruz verde Diagonal Santander, 2 Este-10, Cl. 11, Los Caobos, Cúcuta",
+            order.direccionRecogida
+        )
+        assertEquals(
+            "Cruz Verde Principal Av Cero, Avenida 0 #10-44, Cúcuta, Norte de Santander",
+            order.direccionEntrega
+        )
+        assertEquals(4.38, order.kmRecogida, 0.001)
+        assertEquals(1.5, order.kmEntrega, 0.001)
+
+        // Regla nueva: ese servicio es Mostrador (no OMS). Traslado es un subtipo
+        // de mostrador: como la entrega va a otra sucursal, cuenta como Traslado.
+        assertTrue(PicapParser.isMostradorService(order.servicio))
+        assertFalse(PicapParser.isOmsService(order.servicio))
+        assertTrue(PicapParser.isTrasladoDeliveryByAddress(order.direccionEntrega))
+    }
+
+    @Test
+    fun `traslado es un subtipo de mostrador y el destino lo decide`() {
+        val mostrador = "Cruz Verde Colombia / 1626Cruz Verde Principal Av Cero"
+        assertTrue(PicapParser.isMostradorService(mostrador))
+        assertTrue(PicapParser.isMostradorService("Cruz Verde Mostrador"))
+
+        // Va hacia otra sucursal: es Traslado aunque el servicio sea de mostrador.
+        assertTrue(
+            PicapParser.isTrasladoDeliveryByAddress(
+                "Cruz Verde Principal Av Cero, Avenida 0 #10-44, Cúcuta"
+            )
+        )
+        // Mostrador a secas: entrega a cliente, no a otra sucursal.
+        assertFalse(
+            PicapParser.isTrasladoDeliveryByAddress(
+                "Calle 14a # 20-45, Barrio Toledo Plata, Cúcuta"
+            )
+        )
     }
 
     @Test

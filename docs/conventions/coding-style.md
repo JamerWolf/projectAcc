@@ -93,6 +93,10 @@ Product jargon/emoji hardcoded as **parse contracts** with the Picap UI:
 ## Domain rules that must NOT be duplicated or reintroduced
 
 - Order type is **binary**: OMS = `isOmsService`, everything else = Mostrador.
+  La UI 2026-12 renderiza el mostrador como `"Cruz Verde Colombia /<código><tienda>"`
+  (`isMostradorService`, `PicapParser.kt:128-131`). **Traslado es un subtipo de
+  mostrador**: mismo servicio, entrega a otra sucursal; el servicio de mostrador
+  NO excluye Traslado, el destino lo decide.
   Card title precedence is **Traslado > OMS > Mostrador**
   (`OrderCard.kt:103-108`).
 - Do **not** reintroduce a global Picap order-type pre-filter

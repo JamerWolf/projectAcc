@@ -31,7 +31,7 @@ Full command table, JDK notes, and release steps:
 |---|---|
 | `OrderStateManager.init(context)` must run in `MainActivity.onCreate` | `MainActivity.kt:84`. If skipped, `prefs` stays null and every setting write silently no-ops (`OrderStateManager.kt:42-47`) |
 | No global Picap order-type pre-filter | `picapAutoAcceptFilter` was removed on purpose; per-condition selectors `picapAutoAcceptTypeCond1/2/3` (`OrderStateManager.kt:36-38`) are the single source of truth (commit `5a978b4`) |
-| Order type is binary; card title = Traslado > OMS > Mostrador | `PicapParser.isOmsService` (`PicapParser.kt:92-95`), `OrderCard.kt:103-108` |
+| Order type is binary; card title = Traslado > OMS > Mostrador | `PicapParser.isOmsService` (`PicapParser.kt:153-156`), `isMostradorService` (`PicapParser.kt:128-131`), `OrderCard.kt:103-108`. Traslado es un **subtipo de Mostrador**: mismo servicio, entrega a otra sucursal. El servicio de mostrador NO excluye Traslado; el destino lo decide |
 | Decision rules stay pure, one definition, reused everywhere | `AutoAcceptEvaluator.kt:46-47`; shared `isTrasladoDelivery`/`isOmsService` used by policy AND card |
 | km sentinel `999.0` = "km desconocido"; `maxKm >= 5.0` = limit disabled | `AutoAcceptEvaluator.kt:50`, `:66`; `PicapParser.kt:100-108` |
 | Product-UI anchors are parse contracts — never "clean them up" | `"ID: "`, `"Tu ganancia final"`, `"Aceptar"`, `"📏 …"` (`PicapParser.kt:26-31`, `KmOverlay.kt:70`) |
@@ -48,9 +48,9 @@ Full command table, JDK notes, and release steps:
 | Picap | Delivery/courier app whose UI this app automates via accessibility |
 | Order | A Picap offer (`model/PicapOrder.kt`) parsed from the accessibility tree |
 | Ganancia | Payout in COP, parsed from the `"Tu ganancia final"` line (`PicapParser.kt:31`) |
-| OMS | Order type: servicio contains "cruz verde" AND "integracion"/"integración" (`PicapParser.kt:92-95`) |
-| Mostrador | Everything that is not OMS (binary classification, commit `6d0ceb8`) |
-| Traslado | Delivery whose address contains "cruz verde" or matches a saved location (`PicapParser.kt:84-86`) |
+| OMS | Order type: servicio contains "cruz verde" AND "integracion"/"integración" (`PicapParser.kt:153-156`) |
+| Mostrador | Everything that is not OMS (binary classification, commit `6d0ceb8`). La UI 2026-12 lo renderiza como `"Cruz Verde Colombia /<código><tienda>"` (`isMostradorService`, `PicapParser.kt:128-131`). **Traslado es un subtipo de mostrador**: mismo servicio, entrega a otra sucursal; los que no van a otra sucursal son "mostrador a secas" |
+| Traslado | Delivery que va hacia otra sucursal: address contains "cruz verde" or matches a saved location (`PicapParser.kt:145-147`). El servicio de mostrador NO lo excluye |
 | Non-CV | Order without a Cruz Verde node → auto-closed after `NON_CV_CLOSE_DELAY_MS = 200L` (`PicapOfferCloser.kt:15`) |
 | Auto-accept | Rule engine (`eval/AutoAcceptEvaluator.kt`) that decides whether to click "Aceptar" |
 | Km overlay | `TYPE_APPLICATION_OVERLAY` TextView showing total km next to the price node (`picap/KmOverlay.kt`) |
