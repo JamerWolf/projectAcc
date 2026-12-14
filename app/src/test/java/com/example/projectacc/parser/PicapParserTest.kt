@@ -113,6 +113,28 @@ class PicapParserTest {
         assertEquals("Cruz Verde Colombia", order.servicio)
         assertEquals(4.76, order.kmRecogida, 0.001)
         assertEquals(15.1, order.kmEntrega, 0.001)
+        // 2026-12: "Cruz Verde Colombia" a secas es OMS (la tienda con sufijo
+        // "/<código><tienda>" es la que marca mostrador).
+        assertTrue(PicapParser.isOmsService(order.servicio))
+        assertFalse(PicapParser.isMostradorService(order.servicio))
+    }
+
+    @Test
+    fun `servicio Cruz Verde Colombia a secas es OMS y con tienda es mostrador`() {
+        // 2026-12: el popup muestra "Cruz Verde Colombia" a secas para OMS.
+        assertTrue(PicapParser.isOmsService("Cruz Verde Colombia"))
+        assertFalse(PicapParser.isMostradorService("Cruz Verde Colombia"))
+
+        // Con "/<código><tienda>" el servicio es de mostrador.
+        val mostrador = "Cruz Verde Colombia / 1626Cruz Verde Principal Av Cero"
+        assertFalse(PicapParser.isOmsService(mostrador))
+        assertTrue(PicapParser.isMostradorService(mostrador))
+
+        // Marcadores históricos siguen vigentes.
+        assertTrue(PicapParser.isOmsService("Cruz Verde Integración"))
+        assertTrue(PicapParser.isOmsService("Cruz Verde Integracion"))
+        assertFalse(PicapParser.isOmsService("Cruz Verde Mostrador"))
+        assertTrue(PicapParser.isMostradorService("Cruz Verde Mostrador"))
     }
 
     @Test

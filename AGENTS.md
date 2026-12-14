@@ -48,7 +48,7 @@ Full command table, JDK notes, and release steps:
 | Picap | Delivery/courier app whose UI this app automates via accessibility |
 | Order | A Picap offer (`model/PicapOrder.kt`) parsed from the accessibility tree |
 | Ganancia | Payout in COP, parsed from the `"Tu ganancia final"` line (`PicapParser.kt:31`) |
-| OMS | Order type: servicio contains "cruz verde" AND "integracion"/"integración" (`PicapParser.kt:153-156`) |
+| OMS | Order type: servicio contains "cruz verde" AND (`"integracion"`/`"integración"` OR `"Cruz Verde Colombia"` a secas). La forma con `/<código><tienda>` es mostrador (`PicapParser.isOmsService`, `PicapParser.kt:154-159`) |
 | Mostrador | Everything that is not OMS (binary classification, commit `6d0ceb8`). La UI 2026-12 lo renderiza como `"Cruz Verde Colombia /<código><tienda>"` (`isMostradorService`, `PicapParser.kt:128-131`). **Traslado es un subtipo de mostrador**: mismo servicio, entrega a otra sucursal; los que no van a otra sucursal son "mostrador a secas" |
 | Traslado | Delivery que va hacia otra sucursal: address contains "cruz verde" or matches a saved location (`PicapParser.kt:145-147`). El servicio de mostrador NO lo excluye |
 | Non-CV | Order without a Cruz Verde node → auto-closed after `NON_CV_CLOSE_DELAY_MS = 200L` (`PicapOfferCloser.kt:15`) |

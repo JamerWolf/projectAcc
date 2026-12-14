@@ -73,7 +73,7 @@ unchanged (`KmOverlay.kt:71`). Shows total km = `kmRecogida + kmEntrega`
 
 | Rule | Definition | Notes |
 |---|---|---|
-| OMS type | `PicapParser.isOmsService` — servicio contains `"cruz verde"` AND (`"integracion"` \| `"integración"`) (`PicapParser.kt:153-156`) | Binary: anything not OMS is Mostrador |
+| OMS type | `PicapParser.isOmsService` — servicio contains `"cruz verde"` AND (`"integracion"` \| `"integración"` \| `"Cruz Verde Colombia"` a secas, sin `/<código><tienda>`) (`PicapParser.kt:154-159`) | Binary: anything not OMS is Mostrador |
 | Mostrador type | `PicapParser.isMostradorService` — servicio `"Cruz Verde Colombia /<código><tienda>"` (UI 2026-12) or `"Cruz Verde Mostrador"` (`PicapParser.kt:128-131`) | Traslado es un **subtipo** de mostrador: mismo servicio, entrega a otra sucursal |
 | Traslado | `PicapParser.isTrasladoDelivery` — delivery address contains `"cruz verde"` OR matches a saved location (`PicapParser.kt:145-147`) | El servicio de mostrador NO excluye Traslado; el destino lo decide. Shared by policy + card |
 | Card title precedence | **Traslado > OMS > Mostrador** (`OrderCard.kt:104-108`) | Do not reorder |
